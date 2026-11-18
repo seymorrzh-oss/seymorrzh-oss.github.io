@@ -1345,8 +1345,9 @@ function validDate(value) {
 function isTaken(value) { return !!value && (typeof value !== "object" || value.taken !== false); }
 function doseCount(c) { return Array.from({length:21},(_,i)=>i+1).filter(i=>isTaken(c.yasminTaken[i])).length; }
 function currentCycle() { return state.cycles[state.cycles.length-1] || null; }
+function isComplete(c) { return !!c && (doseCount(c) === 21 || (c.confirmedCompleted === true && validDate(c.lastMedicineDate))); }
 function completionDate(c) {
-  if (doseCount(c) !== 21) return null;
+  if (!isComplete(c)) return null;
   if (validDate(c.lastMedicineDate)) return c.lastMedicineDate;
   const last = c.yasminTaken[21];
   const timestamp = last && last.checkedAt;
@@ -1374,7 +1375,32 @@ function loadState() {
  for(let n=1;n<=21;n++) if(!isTaken(first.yasminTaken[n])) first.yasminTaken[n]={taken:true,source:'user-confirmed-history'};
  first.status='completed';result.confirmedFirstCourse20261013=true;
 }
-result.schemaVersion = 4;
+/* v5: 用户确认的历史事实，只补充缺失信息，不伪造每片打卡。 */
+    if (!result.confirmedSecondCourse20261110) {
+      let second = result.cycles.find(c => Number(c.id) === 2);
+      if (!second) {
+        second = {id:2,periodStart:null,yasminStart:'2026-10-21',yasminTaken:{}};
+        result.cycles.push(second);
+      }
+      if (!validDate(second.yasminStart)) second.yasminStart='2026-10-21';
+      second.lastMedicineDate='2026-11-10';
+      second.confirmedCompleted=true;
+      second.status='completed';
+      result.confirmedSecondCourse20261110=true;
+    }
+    if (!result.confirmedThirdCourse20261119) {
+      let third = result.cycles.find(c => Number(c.id) === 3);
+      if (!third) {
+        third={id:3,periodStart:'2026-11-15',yasminStart:'2026-11-19',yasminTaken:{},status:'active',startBasis:'user-planned-day5'};
+        result.cycles.push(third);
+      } else {
+        if (!validDate(third.periodStart)) third.periodStart='2026-11-15';
+        if (!validDate(third.yasminStart)) third.yasminStart='2026-11-19';
+      }
+      result.confirmedThirdCourse20261119=true;
+    }
+    result.cycles.sort((a,b)=>Number(a.id)-Number(b.id));
+    result.schemaVersion = 5;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(result.medicineTime)) result.medicineTime='22:00';
     return result;
   } catch (error) {
@@ -1385,7 +1411,7 @@ result.schemaVersion = 4;
 }
 function saveState() {
   if (storageBlocked) return false;
-  try { state.cycles.forEach(c=>{ c.status=doseCount(c)===21?'completed':'active'; if(c.status==='completed') c.lastMedicineDate=completionDate(c); }); localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); return true; }
+  try { state.cycles.forEach(c=>{ c.status=isComplete(c)?'completed':'active'; if(c.status==='completed') c.lastMedicineDate=completionDate(c); }); localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); return true; }
   catch { alert('保存失败，请检查浏览器存储空间或权限；本次操作未保存。'); return false; }
 }
 function commitChange(change) {
@@ -1410,7 +1436,7 @@ function confirmPeriodStart() {
   const date=document.getElementById('periodDateInput').value;
   const c=currentCycle();
   if (!validDate(date) || date>getBeijingNow().date) return alert('请选择不晚于今天的有效日期');
-  if (!periodEditing && c && (doseCount(c)!==21 || !completionDate(c))) return alert('请先完成当前疗程');
+  if (!periodEditing && c && (!isComplete(c) || !completionDate(c))) return alert('请先完成当前疗程');
   const previous=periodEditing ? state.cycles[state.cycles.length-2] : c;
   if (previous && completionDate(previous) && date<completionDate(previous)) return alert('本次出血日期不能早于上一疗程最后服药日期');
   if (periodEditing && c && date!==c.periodStart && doseCount(c)>0 && !confirm('修改日期会重新计算计划日期，已有每片打卡和实际打卡时间将保留。确定修改吗？')) return;
@@ -1460,12 +1486,12 @@ function renderAll() {
   renderWaiting(); renderPeriod();
   if(c && c.yasminStart) renderYasmin();
   state.periodStart=legacyPeriod; state.yasminTaken=legacyTaken;
-  const complete=c && doseCount(c)===21;
+  const complete=isComplete(c);
   document.getElementById('waitingSection').classList.toggle('hidden',!!c && !complete);
   document.getElementById('currentCycleTitle').textContent=c?`Cycle ${complete?Number(c.id)+1:c.id}`:'等待首个疗程';
   const today=getBeijingNow().date;
   const summary=!c?'等待记录月经 Day 1':complete?'🌙 下一疗程前的停药观察期 · '+document.getElementById('waitingDay').textContent:today<c.yasminStart?`等待开始 · ${c.yasminStart}（月经 Day 5） · 还有 ${daysBetween(today,c.yasminStart)} 天`:`💊 Day ${Math.min(21,Math.max(1,daysBetween(c.yasminStart,today)+1))} / 21 · 每天 ${state.medicineTime} · 已服 ${doseCount(c)} 片`;
-  document.getElementById('currentCycleState').textContent=summary;
+  document.getElementById('currentCycleState').textContent=summary + (c && Number(c.id)===3 ? ' · 11月19日开始为个人计划，需确认医嘱（常规21+7应为11月18日）' : '');
   if(c){
     document.getElementById('yasminCycleTitle').textContent=`💊 优思明 Cycle ${c.id} · 21 天`;
     if(complete){document.getElementById('nextMedicine').textContent=`🎉 Cycle ${c.id} 完成`;document.getElementById('nextMedicineHint').textContent='进入 7 天停药观察窗口';}
@@ -1474,7 +1500,7 @@ function renderAll() {
   const history=document.getElementById('cycleHistory'); history.replaceChildren(); const baseline=document.createElement('p'); baseline.className='hint'; baseline.textContent='Cycle 0 · 地屈孕酮 · 2026/09/07–2026/09/17 · ✓ 已完成（详细记录见上方）'; history.append(baseline);
   state.cycles.forEach(x=>{
     const item=document.createElement('details'); item.className='cycle-history-item';
-    const title=document.createElement('summary'); title.textContent=`Cycle ${x.id} · ${doseCount(x)===21?'✓ 已完成':'进行中'} · ${doseCount(x)}/21`;
+    const title=document.createElement('summary'); title.textContent=`Cycle ${x.id} · ${isComplete(x)?'✓ 已完成':'进行中'} · ${doseCount(x)}/21${x.confirmedCompleted && doseCount(x)<21?'（完成日期已确认，逐片记录未补录）':''}`;
     const p=document.createElement('p');p.textContent=`月经 Day 1：${x.periodStart || '未记录'} · 优思明：${x.yasminStart || '待确认'} ～ ${completionDate(x) || '进行中'}`;
     item.append(title,p);
     const records=document.createElement('p');records.textContent=Array.from({length:21},(_,i)=>`${i+1}：${isTaken(x.yasminTaken[i+1])?'✓ 已服':'未打卡'}`).join(' · '); item.append(records); history.append(item);
