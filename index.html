@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff7f8">
+
+  <title>饼饼服药记录</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="logo">💊</div>
+
+    <div>
+      <h1>饼饼服药记录</h1>
+      <p id="currentTime">北京时间加载中...</p>
+    </div>
+  </header><section class="card current-card"><span class="small-title">当前治疗状态</span><h2 id="currentCycleTitle"></h2><p id="currentCycleState" class="description" aria-live="polite"></p><p class="hint">停药观察期间可能出现撤退性出血，但具体哪一天无法准确预测。若观察期结束仍未出血，或出现异常情况，请联系开药医生确认。</p></section>
+
+
+  <!-- =========================
+       第一阶段：地屈孕酮
+  ========================== -->
+
+  <section class="card completed-card">
+
+    <div class="section-title">
+
+      <div>
+        <span class="small-title">Cycle 0 · 历史疗程</span>
+        <h2>地屈孕酮</h2>
+      </div>
+
+      <span class="done-badge">
+        ✓ 已完成
+      </span>
+
+    </div>
+
+
+    <div class="medicine-summary">
+
+      <div>
+        <span>总计</span>
+        <strong>20 片</strong>
+      </div>
+
+      <div>
+        <span>完成时间</span>
+        <strong>09/17 10:33</strong>
+      </div>
+
+    </div>
+
+
+    <p class="success-text">
+      🎉 地屈孕酮阶段已经完成
+    </p>
+
+
+    <!-- 展开按钮 -->
+
+    <button
+      class="history-toggle"
+      type="button"
+      onclick="toggleDydrogesteroneHistory()"
+    >
+
+      <span id="historyToggleText">
+        查看详细记录
+      </span>
+
+      <span id="historyArrow">
+        ⌄
+      </span>
+
+    </button>
+
+
+    <!-- 历史记录 -->
+
+    <div
+      id="dydrogesteroneHistory"
+      class="medicine-history hidden"
+    >
+
+      <div class="history-head">
+        <span>日期</span>
+        <span>早上</span>
+        <span>晚上</span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/07</span>
+        <span class="history-empty">—</span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/08</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/09</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/10</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/11</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/12</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/13</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/14</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/15</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/16</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-dose">🌙 晚上 <b>✓</b></span>
+      </div>
+
+
+      <div class="history-row">
+        <span class="history-date">09/17</span>
+        <span class="history-dose">🌅 早上 <b>✓</b></span>
+        <span class="history-empty">—</span>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =========================
+       第二阶段：等待姨妈
+  ========================== -->
+
+  <section
+    id="waitingSection"
+    class="card"
+  >
+
+    <span class="small-title">
+      当前 · 下一疗程准备
+    </span>
+
+    <h2 id="waitingTitle">🌙 等待姨妈</h2>
+
+    <p class="description">
+      <span id="observationDates"></span>
+    </p>
+
+
+    <div class="observation-dates"><div><span>最后服药日</span><strong id="lastMedicineDisplay">—</strong></div><div><span>观察开始 · Day 1</span><strong id="observationStartDisplay">—</strong></div><div><span>观察结束 · Day 7</span><strong id="observationEndDisplay">—</strong></div></div><p class="hint">记录本次月经 Day 1 后，网页会自动生成 Cycle 4，并按你的既定规则计算月经 Day 5 的计划开始日期及 21 天打卡表。</p><div class="waiting-box">
+
+      <div class="waiting-number">
+
+        <span id="waitingDay">
+          Day 1
+        </span>
+
+        <small>
+          观察进度
+        </small>
+
+      </div>
+
+
+      <div class="progress-area">
+
+        <div class="progress-bar">
+
+          <div
+            id="waitingProgress"
+            class="progress-fill"
+          ></div>
+
+        </div>
+
+        <p id="waitingText">
+          正在计算...
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="divider"></div>
+
+
+    <h3>🩸 姨妈来了吗？</h3>
+
+    <p class="hint">
+      记录本次出血开始日期后，生成下一 Cycle 的 21 天优思明计划。
+      这一天会记录为月经 Day 1。
+    </p>
+
+
+    <button
+      class="period-button"
+      onclick="openPeriodModal()"
+    >
+      🩸 姨妈来了
+    </button>
+
+  </section>
+
+
+  <!-- =========================
+       姨妈记录
+  ========================== -->
+
+  <section
+    id="periodSection"
+    class="card hidden"
+  >
+
+    <span class="small-title">
+      第二阶段 · 月经追踪
+    </span>
+
+
+    <div class="section-title">
+
+      <div>
+        <h2>🩸 本次姨妈</h2>
+      </div>
+
+      <span
+        id="periodDayBadge"
+        class="period-badge"
+      >
+        Day 1
+      </span>
+
+    </div>
+
+
+    <div class="info-grid">
+
+      <div class="info-box">
+
+        <span>
+          开始日期
+        </span>
+
+        <strong id="periodStartDisplay">
+          -
+        </strong>
+
+      </div>
+
+
+      <div class="info-box">
+
+        <span>
+          今天
+        </span>
+
+        <strong id="currentPeriodDay">
+          Day -
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <div
+      id="day5Notice"
+      class="day5-box"
+    >
+
+      <span>
+        💊 优思明开始日
+      </span>
+
+      <strong id="day5Date">
+        -
+      </strong>
+
+      <p>
+        月经 Day 5
+      </p>
+
+    </div>
+
+
+    <button
+      class="secondary-button"
+      onclick="editPeriodDate()"
+    >
+      修改姨妈开始日期
+    </button>
+
+  </section>
+
+
+  <!-- =========================
+       第三阶段：优思明
+  ========================== -->
+
+  <section
+    id="yasminSection"
+    class="card hidden"
+  >
+
+    <div class="section-title">
+
+      <div>
+
+        <span class="small-title">
+          第三阶段
+        </span>
+
+        <h2>
+          <span id="yasminCycleTitle">💊 优思明 · 21 天</span>
+        </h2>
+
+      </div>
+
+
+      <span
+        id="yasminStatus"
+        class="medicine-badge"
+      >
+        未开始
+      </span>
+
+    </div>
+
+
+    <div class="time-setting">
+
+      <div>
+
+        <span>
+          每天服药时间
+        </span>
+
+        <strong id="medicineTimeDisplay">
+          22:00
+        </strong>
+
+      </div>
+
+
+      <button
+        onclick="toggleTimeEditor()"
+      >
+        修改
+      </button>
+
+    </div>
+
+
+    <div
+      id="timeEditor"
+      class="time-editor hidden"
+    >
+
+      <input
+        id="medicineTimeInput"
+        type="time"
+        value="22:00"
+      >
+
+      <button
+        class="small-primary"
+        onclick="saveMedicineTime()"
+      >
+        保存
+      </button>
+
+    </div>
+
+
+    <div class="medicine-stats">
+
+      <div>
+        <span>已服</span>
+        <strong id="takenCount">0</strong>
+        <small>/ 21</small>
+      </div>
+
+      <div>
+        <span>剩余</span>
+        <strong id="remainingCount">21</strong>
+        <small>片</small>
+      </div>
+
+      <div>
+        <span>进度</span>
+        <strong id="medicinePercent">0%</strong>
+      </div>
+
+    </div>
+
+
+    <div class="progress-bar medicine-progress">
+
+      <div
+        id="medicineProgressFill"
+        class="progress-fill"
+      ></div>
+
+    </div>
+
+
+    <div
+      id="nextMedicineBox"
+      class="next-dose"
+    >
+
+      <span>
+        下一次
+      </span>
+
+      <strong id="nextMedicine">
+        -
+      </strong>
+
+      <p id="nextMedicineHint">
+        等待开始
+      </p>
+
+    </div>
+
+
+    <h3 class="timeline-title">
+      21 天服药记录
+    </h3>
+
+
+    <div id="medicineTimeline"></div>
+
+  </section>
+
+
+  <section
+    id="resetSection"
+    class="reset-area hidden"
+  >
+
+    <button
+      class="text-button"
+      onclick="resetPeriodCycle()"
+    >
+      重新记录本次姨妈
+    </button>
+
+  </section>
+
+</div>
+
+
+<!-- =========================
+     姨妈日期弹窗
+========================== -->
+
+<div
+  id="periodModal"
+  class="modal hidden"
+>
+
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="记录出血开始日期">
+
+    <div class="modal-icon">
+      🩸
+    </div>
+
+    <h2>
+      记录姨妈开始日期
+    </h2>
+
+    <p>
+      请选择真正开始来姨妈的日期。
+      这一天会作为 Day 1。
+    </p>
+
+
+    <label>
+      姨妈开始日期
+    </label>
+
+
+    <input
+      id="periodDateInput"
+      type="date"
+    >
+
+
+    <div class="modal-actions">
+
+      <button
+        class="secondary-button"
+        onclick="closePeriodModal()"
+      >
+        取消
+      </button>
+
+      <button
+        class="primary-button"
+        onclick="confirmPeriodStart()"
+      >
+        确认记录
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<div class="container"><section class="card"><details><summary>📋 治疗历史</summary><div id="cycleHistory"></div></details></section></div><script src="app.js"></script>
+
+</body>
+</html>
+
